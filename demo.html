@@ -725,11 +725,22 @@ Authorization: Basic base64(email:token)</div>
                         const html = `
                             <h2>Azure DevOps Work Items</h2>
                             <p><strong>Query:</strong> ${queryId}</p>
-                            <ul>
-                                ${details.value.map(w => 
-                                    `<li><strong>${w.fields['System.Title']}</strong> - ${w.fields['System.State']}</li>`
-                                ).join('')}
-                            </ul>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>State</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${details.value.map(w => 
+                                        `<tr>
+                                            <td>${w.fields['System.Title']}</td>
+                                            <td>${w.fields['System.State']}</td>
+                                        </tr>`
+                                    ).join('')}
+                                </tbody>
+                            </table>
                         `;
 
                         return new Response(JSON.stringify({ html }), 
