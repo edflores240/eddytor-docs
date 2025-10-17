@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eddytor - Interactive Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --eddytor-bg-primary: #ffffff;
+            --eddytor-bg-secondary: #f7f7f7;
+            --eddytor-bg-tertiary: #f1f5f9;
+            --eddytor-bg-hover: rgba(122, 93, 237, 0.08);
+            --eddytor-text-primary: #04041d;
+            --eddytor-text-secondary: #475569;
+            --eddytor-text-tertiary: #64748b;
+            --eddytor-text-muted: #94a3b8;
+            --eddytor-border-light: #f1f5f9;
+            --eddytor-border-medium: #e2e8f0;
+            --eddytor-border-strong: #cbd5e1;
+            --eddytor-accent-primary: #795DED;
+            --eddytor-accent-hover: #6b4fd6;
+        }
+
+        .dark {
+            --eddytor-bg-primary: #04041D;
+            --eddytor-bg-secondary: #090927;
+            --eddytor-bg-tertiary: #111133;
+            --eddytor-bg-hover: rgba(122, 93, 237, 0.15);
+            --eddytor-text-primary: #f8fafc;
+            --eddytor-text-secondary: #cbd5e1;
+            --eddytor-text-tertiary: #94a3b8;
+            --eddytor-text-muted: #64748b;
+            --eddytor-border-light: #1e293b;
+            --eddytor-border-medium: #334155;
+            --eddytor-border-strong: #475569;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--eddytor-bg-secondary);
+            color: var(--eddytor-text-primary);
+            margin: 0;
+            overflow: hidden;
+        }
+
+        h3, h2{
+            color: var(--eddytor-text-primary);
+        }
+
+        .header {
+            background: var(--eddytor-bg-primary);
+            border-bottom: 1px solid var(--eddytor-border-medium);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .sidebar {
+            background: var(--eddytor-bg-primary);
+            border-right: 1px solid var(--eddytor-border-medium);
+            height: calc(100vh - 64px);
+            position: fixed;
+            overflow-y: auto;
+            width: 280px;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar::-webkit-scrollbar { width: 6px; }
+        .sidebar::-webkit-scrollbar-track { background: var(--eddytor-bg-primary); }
+        .sidebar::-webkit-scrollbar-thumb { background: var(--eddytor-border-medium); border-radius: 3px; }
+
+        .demo-item {
+            padding: 0.75rem 1rem;
+            margin: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+            color: var(--eddytor-text-secondary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .demo-item:hover {
+            background: var(--eddytor-bg-hover);
+            color: var(--eddytor-text-primary);
+        }
+
+        .demo-item.active {
+            background: var(--eddytor-bg-hover);
+            color: var(--eddytor-accent-primary);
+            font-weight: 500;
+        }
+
+        .demo-item i { width: 20px; text-align: center; }
+
+        .demo-section {
+            padding: 0.75rem 1rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--eddytor-text-muted);
+        }
+
+        .theme-toggle, .btn-secondary {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--eddytor-bg-tertiary);
+            border: 1px solid var(--eddytor-border-medium);
+        }
+
+        .theme-toggle:hover, .btn-secondary:hover {
+            background: var(--eddytor-bg-hover);
+            border-color: var(--eddytor-accent-primary);
+        }
+
+        .btn-primary {
+            background: var(--eddytor-accent-primary);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease;
+            display: inline-block;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background: var(--eddytor-accent-hover); }
+
+        .btn-secondary {
+            color: var(--eddytor-text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        .content-area {
+            background: var(--eddytor-bg-primary);
+            height: calc(100vh - 64px);
+            overflow-y: auto;
+        }
+
+        .mobile-menu-btn { display: none; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); z-index: 100; }
+            .sidebar.open { transform: translateX(0); }
+            .mobile-menu-btn { display: block; }
+            .content-area { margin-left: 0 !important; }
+        }
+
+        .demo-badge {
+            background: rgba(121, 93, 237, 0.1);
+            color: var(--eddytor-accent-primary);
+            padding: 0.125rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .editor-container {
+            width: 90%;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active { display: flex; align-items: center; justify-content: center; }
+
+        .modal-content {
+            background: var(--eddytor-bg-primary);
+            border: 1px solid var(--eddytor-border-medium);
+            border-radius: 0.75rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-content::-webkit-scrollbar { width: 6px; }
+        .modal-content::-webkit-scrollbar-thumb { background: var(--eddytor-border-medium); border-radius: 3px; }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--eddytor-border-medium);
+            display: flex;
+            flex-direction: column;
+            justify-content: start;
+        }
+
+        .modal-body { padding: 1.5rem; }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--eddytor-border-medium);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--eddytor-text-primary);
+            font-size: 0.875rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--eddytor-border-medium);
+            border-radius: 0.5rem;
+            background: var(--eddytor-bg-tertiary);
+            color: var(--eddytor-text-primary);
+            font-size: 0.875rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--eddytor-accent-primary);
+            box-shadow: 0 0 0 3px rgba(121, 93, 237, 0.1);
+        }
+
+        .help-text {
+            font-size: 0.75rem;
+            color: var(--eddytor-text-muted);
+            margin-top: 0.375rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: #f59e0b;
+            color: var(--eddytor-text-secondary);
+        }
+
+        .alert-info {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: #3b82f6;
+            color: var(--eddytor-text-secondary);
+        }
+
+        .toggle-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--eddytor-bg-tertiary);
+            border-radius: 0.5rem;
+            border: 1px solid var(--eddytor-border-medium);
+        }
+
+        .toggle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            color: var(--eddytor-text-primary);
+        }
+
+        .toggle-header:hover { color: var(--eddytor-accent-primary); }
+
+        .toggle-content {
+            margin-top: 1rem;
+            display: none;
+            padding-top: 1rem;
+            border-top: 1px solid var(--eddytor-border-medium);
+        }
+
+        .toggle-content.active { display: block; }
+
+        .code-block {
+            background: var(--eddytor-bg-tertiary);
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.75rem;
+            overflow-x: auto;
+            margin-top: 0.5rem;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            
+        }
+
+        .status-connected { background: #10b981; }
+        .status-disconnected { background: #ef4444; }
+        .status-pending { background: #f59e0b; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="flex items-center justify-between px-6 py-4">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="mobile-menu-btn theme-toggle w-10 h-10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background: var(--eddytor-accent-primary)">
+                        <i class="fas fa-pen-nib text-white text-sm"></i>
+                    </div>
+                    <h1 class="text-lg font-bold" style="color: var(--eddytor-text-primary)">Eddytor <span class="demo-badge">DEMO</span></h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="openSettingsModal()" class="btn-secondary" title="Integration Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button onclick="toggleTheme()" class="theme-toggle w-10 h-10 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-moon" style="color: var(--eddytor-accent-primary)"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="margin: 0; font-size: 1.25rem; font-weight: 600;">Integration Settings</h2>
+                <p style="margin-top: 0.5rem; font-size: 0.875rem; color: var(--eddytor-text-tertiary);">Configure Azure DevOps and Confluence integrations</p>
+            </div>
+            
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <strong><i class="fas fa-exclamation-triangle"></i> Demo Mode - No Backend Required</strong>
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem;">
+                        This demo runs entirely in your browser with no backend server. Credentials are stored temporarily in memory and will be cleared when you refresh the page. This is for demonstration purposes only.
+                    </p>
+                </div>
+
+                <!-- Azure DevOps Section -->
+                <h3 style="margin-top: 1.5rem; margin-bottom: 1rem; font-size: 1rem; font-weight: 600; ">
+                    <i class="fab fa-microsoft" style="color: #0078d4;"></i> Azure DevOps
+                </h3>
+                
+                <div class="form-group">
+                    <label for="azureOrg">Organization Name *</label>
+                    <input type="text" id="azureOrg" placeholder="your-organization">
+                    <div class="help-text">Your Azure DevOps organization (e.g., "contoso")</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="azureProject">Project Name *</label>
+                    <input type="text" id="azureProject" placeholder="your-project">
+                    <div class="help-text">The project containing your work items</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="azurePAT">Personal Access Token (PAT) *</label>
+                    <input type="password" id="azurePAT" placeholder="Enter your Azure DevOps PAT">
+                    <div class="help-text">Requires "Work Items (Read)" scope. <a href="https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate" target="_blank" style="color: var(--eddytor-accent-primary)">Learn how to create a PAT</a></div>
+                </div>
+
+                <div class="toggle-section">
+                    <div class="toggle-header" onclick="toggleSection('azureHelp')">
+                        <span><i class="fas fa-question-circle"></i> How Azure DevOps Integration Works</span>
+                        <i class="fas fa-chevron-down" id="azureHelp-icon"></i>
+                    </div>
+                    <div class="toggle-content" id="azureHelp">
+                        <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">The Azure DevOps integration allows you to import work items from queries directly into the editor.</p>
+                        
+                        <strong style="font-size: 0.875rem;">API Endpoints Used:</strong>
+                        <div class="code-block">GET /api/integrations/azuredevops/status
+POST /api/azuredevops/import</div>
+
+                        <strong style="font-size: 0.875rem; margin-top: 1rem; display: block;">Required API Calls:</strong>
+                        <ol style="font-size: 0.875rem; margin-top: 0.5rem; padding-left: 1.5rem;">
+                            <li><strong>WIQL Query:</strong> Fetch work items using query ID</li>
+                            <li><strong>Work Item Details:</strong> Get full details for each work item</li>
+                        </ol>
+
+                        <div class="code-block" style="margin-top: 0.75rem;">// Status Check
+GET https://dev.azure.com/{org}/_apis/projects
+
+// Query Execution
+GET https://dev.azure.com/{org}/{project}/_apis/wit/wiql/{queryId}
+
+// Work Item Details
+GET https://dev.azure.com/{org}/{project}/_apis/wit/workitems?ids={ids}</div>
+
+                        <p style="font-size: 0.875rem; margin-top: 0.75rem;">
+                            <strong>Required Permissions:</strong> Work Items (Read)
+                        </p>
+                    </div>
+                </div>
+
+                <hr style="margin: 1.5rem 0; border: none; border-top: 1px solid var(--eddytor-border-medium);">
+
+                <!-- Confluence Section -->
+                <h3 style="margin-bottom: 1rem; font-size: 1rem; font-weight: 600;">
+                    <i class="fab fa-confluence" style="color: #0052cc;"></i> Confluence
+                    <span style="font-size: 0.75rem; font-weight: normal; color: var(--eddytor-text-muted); margin-left: 0.5rem;">(Reference Only)</span>
+                </h3>
+
+                <div class="alert alert-warning" style="margin-bottom: 1rem;">
+                    <strong><i class="fas fa-exclamation-triangle"></i> CORS Limitation</strong>
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem;">
+                        Confluence integration will <strong>not work</strong> in this browser-based demo due to CORS restrictions. This form shows the required fields for implementing Confluence integration with a backend proxy.
+                    </p>
+                </div>
+
+                <div class="form-group">
+                    <label for="confluenceDomain">Confluence Domain *</label>
+                    <input type="text" id="confluenceDomain" placeholder="your-domain.atlassian.net">
+                    <div class="help-text">Your Confluence Cloud domain (e.g., "acme.atlassian.net")</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confluenceEmail">Email Address *</label>
+                    <input type="email" id="confluenceEmail" placeholder="your-email@company.com">
+                    <div class="help-text">Email address associated with your Confluence account</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confluenceToken">API Token *</label>
+                    <input type="password" id="confluenceToken" placeholder="Enter your Confluence API token">
+                    <div class="help-text">Generate an API token from <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" style="color: var(--eddytor-accent-primary)">Atlassian Account Settings</a></div>
+                </div>
+
+                <div class="toggle-section">
+                    <div class="toggle-header" onclick="toggleSection('confluenceHelp')">
+                        <span><i class="fas fa-question-circle"></i> How Confluence Integration Works</span>
+                        <i class="fas fa-chevron-down" id="confluenceHelp-icon"></i>
+                    </div>
+                    <div class="toggle-content" id="confluenceHelp">
+                        <p style="font-size: 0.875rem; margin-bottom: 0.75rem;">The Confluence integration allows you to import page content directly from Confluence Cloud. <strong>Requires a backend proxy due to CORS restrictions.</strong></p>
+                        
+                        <strong style="font-size: 0.875rem;">API Endpoints Used:</strong>
+                        <div class="code-block">GET /api/integrations/confluence/status
+POST /api/confluence/import</div>
+
+                        <strong style="font-size: 0.875rem; margin-top: 1rem; display: block;">Required API Calls:</strong>
+                        <ol style="font-size: 0.875rem; margin-top: 0.5rem; padding-left: 1.5rem;">
+                            <li><strong>Page Content:</strong> Fetch page HTML by page ID</li>
+                            <li><strong>Page Details:</strong> Get page metadata (title, space, etc.)</li>
+                        </ol>
+
+                        <div class="code-block" style="margin-top: 0.75rem;">// Status Check  
+GET https://{domain}/wiki/rest/api/space
+
+// Get Page Content
+GET https://{domain}/wiki/rest/api/content/{pageId}?expand=body.storage
+
+// Authentication Header
+Authorization: Basic base64(email:token)</div>
+
+                        <p style="font-size: 0.875rem; margin-top: 0.75rem;">
+                            <strong>Required Permissions:</strong> Read access to Confluence pages
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert alert-info" style="margin-top: 1.5rem;">
+                    <strong><i class="fas fa-info-circle"></i> Integration Status</strong>
+                    <p style="margin: 0.5rem 0 0 0; font-size: 0.875rem;">
+                        <strong>✅ Azure DevOps:</strong> Works in this demo! Makes real API calls directly from your browser.<br>
+                        <strong>ℹ️ Confluence:</strong> Reference only. Shows the fields needed for backend implementation. Won't work in browser due to CORS.
+                    </p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeSettingsModal()">Cancel</button>
+                <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="p-4">
+                <div style="padding: 0.75rem; background: var(--eddytor-bg-tertiary); border-radius: 0.5rem; border: 1px solid var(--eddytor-border-medium); margin-bottom: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <span style="font-size: 0.75rem; font-weight: 600; color: var(--eddytor-text-muted);">INTEGRATION STATUS</span>
+                    </div>
+                    <div style="display: flex; align-items: center; font-size: 0.875rem; margin-bottom: 0.375rem; color: var(--eddytor-text-primary)">
+                        <span class="status-indicator status-disconnected" id="azureStatus"></span>
+                        <span>Azure DevOps</span>
+                    </div>
+                    <div style="display: flex; align-items: center; font-size: 0.875rem; color: var(--eddytor-text-primary)">
+                        <span class="status-indicator status-disconnected" id="confluenceStatus"></span>
+                        <span>Confluence</span>
+                    </div>
+                </div>
+                <p style="color: var(--eddytor-text-tertiary); font-size: 0.875rem; margin-bottom: 1rem;">
+                    Explore Eddytor's features! Type <code>/</code> in the editor to open the command palette.
+                </p>
+            </div>
+
+            <nav>
+                <div class="demo-section">Quick Start</div>
+                <div class="demo-item active" id="empty-editor" onclick="loadDemo('empty-editor')">
+                    <i class="fas fa-file"></i>
+                    <span>Empty Editor</span>
+                </div>
+                
+                <div class="demo-section">Examples</div>
+                <div class="demo-item" id="getting-started" onclick="loadDemo('getting-started')">
+                    <i class="fas fa-font"></i>
+                    <span>Getting Started Eddytor</span>
+                </div>
+                <div class="demo-item" id="feature-configurations" onclick="loadDemo('feature-configurations')">
+                    <i class="fas fa-book"></i>
+                    <span>Feature Configurations</span>
+                </div>
+                <div class="demo-item" id="core-concepts" onclick="loadDemo('core-concepts')">
+                    <i class="fas fa-newspaper"></i>
+                    <span>Blog Article</span>
+                </div>
+                <div class="demo-item" id="meeting-notes" onclick="loadDemo('meeting-notes')">
+                    <i class="fas fa-note-sticky"></i>
+                    <span>Meeting Notes</span>
+                </div>
+            </nav>
+
+            <div class="p-4 mt-4" style="border-top: 1px solid var(--eddytor-border-medium)">
+                <button onclick="openSettingsModal()" class="btn-primary" style="width: 100%;">
+                    <i class="fas fa-cog"></i> Configure Integrations
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1" style="margin-left: 280px;">
+            <div class="content-area">
+                <div class="editor-container">
+                    <div id="demo-editor"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="../assets/js/editor-contents.js"></script>
+    <script src="../assets/js/eddytor/eddytor.umd.js"></script>
+    <script src="../assets/js/main.js"></script>
+
+    <script>
+        // Integration credentials stored in memory
+        let integrationConfig = {
+            azure: {
+                org: '',
+                project: '',
+                pat: ''
+            },
+            confluence: {
+                domain: '',
+                email: '',
+                token: ''
+            }
+        };
+
+        let currentEditor = null;
+
+        // Demo content
+        const demoContent = {
+            empty: {
+                title: 'Untitled Document',
+                content: '<p></p>'
+            },
+            'rich-text': {
+                title: 'Rich Text Formatting Demo',
+                content: '<h2>Text Formatting</h2><p><strong>Bold</strong>, <em>italic</em>, <u>underline</u>, and <code>inline code</code>.</p><blockquote><p>This is a quote</p></blockquote>'
+            },
+            documentation: {
+                title: 'API Documentation',
+                content: '<h2>Getting Started</h2><p>Install the package:</p><pre><code>npm install eddytor</code></pre>'
+            },
+            article: {
+                title: 'The Future of Rich Text Editing',
+                content: '<h2>Introduction</h2><p>Modern applications need powerful editors...</p>'
+            },
+            notes: {
+                title: 'Team Meeting Notes',
+                content: '<h2>Agenda</h2><ul><li>Sprint review</li><li>Next steps</li></ul>'
+            }
+        };
+
+        function toggleSection(sectionId) {
+            const content = document.getElementById(sectionId);
+            const icon = document.getElementById(sectionId + '-icon');
+            content.classList.toggle('active');
+            icon.style.transform = content.classList.contains('active') ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settingsModal').classList.add('active');
+            // Load existing values
+            document.getElementById('azureOrg').value = integrationConfig.azure.org;
+            document.getElementById('azureProject').value = integrationConfig.azure.project;
+            document.getElementById('azurePAT').value = integrationConfig.azure.pat;
+            document.getElementById('confluenceDomain').value = integrationConfig.confluence.domain;
+            document.getElementById('confluenceEmail').value = integrationConfig.confluence.email;
+            document.getElementById('confluenceToken').value = integrationConfig.confluence.token;
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+
+        function saveSettings() {
+            // Save to memory
+            integrationConfig.azure.org = document.getElementById('azureOrg').value;
+            integrationConfig.azure.project = document.getElementById('azureProject').value;
+            integrationConfig.azure.pat = document.getElementById('azurePAT').value;
+            integrationConfig.confluence.domain = document.getElementById('confluenceDomain').value;
+            integrationConfig.confluence.email = document.getElementById('confluenceEmail').value;
+            integrationConfig.confluence.token = document.getElementById('confluenceToken').value;
+
+            // Update status indicators
+            updateStatusIndicators();
+
+            closeSettingsModal();
+            alert('✅ Integration settings saved!\n\nNote: These credentials are stored temporarily in memory and will be cleared when you refresh the page.');
+        }
+
+        function updateStatusIndicators() {
+            const azureConfigured = integrationConfig.azure.org && integrationConfig.azure.project && integrationConfig.azure.pat;
+            const confluenceConfigured = integrationConfig.confluence.domain && integrationConfig.confluence.email && integrationConfig.confluence.token;
+
+            document.getElementById('azureStatus').className = 'status-indicator ' + (azureConfigured ? 'status-connected' : 'status-disconnected');
+            document.getElementById('confluenceStatus').className = 'status-indicator ' + (confluenceConfigured ? 'status-connected' : 'status-disconnected');
+        }
+
+        // Mock API interceptor
+        (function setupMockAPIs() {
+            const originalFetch = window.fetch;
+
+            window.fetch = async function(url, options = {}) {
+                // Azure DevOps Status Check
+                if (url.includes('/api/integrations/azuredevops/status')) {
+                    const configured = integrationConfig.azure.org && integrationConfig.azure.pat;
+                    if (!configured) {
+                        return new Response(JSON.stringify({ isConnected: false, message: 'Not configured' }), 
+                            { status: 401, headers: { 'Content-Type': 'application/json' } });
+                    }
+
+                    try {
+                        const auth = 'Basic ' + btoa(':' + integrationConfig.azure.pat);
+                        const res = await originalFetch(
+                            `https://dev.azure.com/${integrationConfig.azure.org}/_apis/projects?api-version=7.0`,
+                            { headers: { Authorization: auth } }
+                        );
+                        const ok = res.ok;
+                        return new Response(JSON.stringify({ isConnected: ok }), 
+                            { status: ok ? 200 : 401, headers: { 'Content-Type': 'application/json' } });
+                    } catch (err) {
+                        return new Response(JSON.stringify({ isConnected: false }), 
+                            { status: 500, headers: { 'Content-Type': 'application/json' } });
+                    }
+                }
+
+                // Azure DevOps Import
+                if (url.includes('/api/azuredevops/import')) {
+                    try {
+                        const body = JSON.parse(options.body || '{}');
+                        const queryUrl = body.queryUrl;
+                        const match = queryUrl.match(/query\/([a-f0-9-]+)/i);
+                        const queryId = match ? match[1] : null;
+
+                        if (!queryId) throw new Error('Invalid query URL');
+
+                        const auth = 'Basic ' + btoa(':' + integrationConfig.azure.pat);
+                        const { org, project } = integrationConfig.azure;
+
+                        // Get query results
+                        const wiqlRes = await originalFetch(
+                            `https://dev.azure.com/${org}/${project}/_apis/wit/wiql/${queryId}?api-version=7.0`,
+                            { headers: { Authorization: auth } }
+                        );
+                        const wiqlData = await wiqlRes.json();
+                        const ids = wiqlData.workItems?.map(w => w.id).slice(0, 10) || [];
+
+                        // Get work item details
+                        const detailsRes = await originalFetch(
+                            `https://dev.azure.com/${org}/${project}/_apis/wit/workitems?ids=${ids.join(',')}&api-version=7.0`,
+                            { headers: { Authorization: auth } }
+                        );
+                        const details = await detailsRes.json();
+
+                        const html = `
+                            <h2>Azure DevOps Work Items</h2>
+                            <p><strong>Query:</strong> ${queryId}</p>
+                            <ul>
+                                ${details.value.map(w => 
+                                    `<li><strong>${w.fields['System.Title']}</strong> - ${w.fields['System.State']}</li>`
+                                ).join('')}
+                            </ul>
+                        `;
+
+                        return new Response(JSON.stringify({ html }), 
+                            { status: 200, headers: { 'Content-Type': 'application/json' } });
+                    } catch (err) {
+                        return new Response(JSON.stringify({ html: `<p>Error: ${err.message}</p>` }), 
+                            { status: 500, headers: { 'Content-Type': 'application/json' } });
+                    }
+                }
+
+                // Confluence Status Check
+                if (url.includes('/api/integrations/confluence/status')) {
+                    const configured = integrationConfig.confluence.domain && 
+                                     integrationConfig.confluence.email && 
+                                     integrationConfig.confluence.token;
+                    
+                    if (!configured) {
+                        return new Response(JSON.stringify({ isConnected: false, message: 'Not configured' }), 
+                            { status: 401, headers: { 'Content-Type': 'application/json' } });
+                    }
+
+                    try {
+                        const auth = 'Basic ' + btoa(integrationConfig.confluence.email + ':' + integrationConfig.confluence.token);
+                        const res = await originalFetch(
+                            `https://${integrationConfig.confluence.domain}/wiki/rest/api/space?limit=1`,
+                            { headers: { Authorization: auth } }
+                        );
+                        const ok = res.ok;
+                        return new Response(JSON.stringify({ isConnected: ok }), 
+                            { status: ok ? 200 : 401, headers: { 'Content-Type': 'application/json' } });
+                    } catch (err) {
+                        return new Response(JSON.stringify({ isConnected: false }), 
+                            { status: 500, headers: { 'Content-Type': 'application/json' } });
+                    }
+                }
+
+                // Confluence Import
+                if (url.includes('/api/confluence/import')) {
+                    try {
+                        const body = JSON.parse(options.body || '{}');
+                        const pageUrl = body.pageUrl;
+                        
+                        // Extract page ID from URL
+                        const pageIdMatch = pageUrl.match(/pages\/(\d+)/);
+                        const pageId = pageIdMatch ? pageIdMatch[1] : null;
+
+                        if (!pageId) throw new Error('Invalid Confluence page URL');
+
+                        const auth = 'Basic ' + btoa(integrationConfig.confluence.email + ':' + integrationConfig.confluence.token);
+                        const domain = integrationConfig.confluence.domain;
+
+                        // Get page content
+                        const pageRes = await originalFetch(
+                            `https://${domain}/wiki/rest/api/content/${pageId}?expand=body.storage,version`,
+                            { headers: { Authorization: auth } }
+                        );
+                        const pageData = await pageRes.json();
+
+                        const html = pageData.body?.storage?.value || '<p>No content found</p>';
+                        const title = pageData.title || 'Untitled Page';
+
+                        return new Response(JSON.stringify({ html, title, fileName: title }), 
+                            { status: 200, headers: { 'Content-Type': 'application/json' } });
+                    } catch (err) {
+                        return new Response(JSON.stringify({ html: `<p>Error: ${err.message}</p>`, title: 'Error' }), 
+                            { status: 500, headers: { 'Content-Type': 'application/json' } });
+                    }
+                }
+
+                // Fallback to original fetch
+                return originalFetch.call(this, url, options);
+            };
+        })();
+
+        function loadDemo(demoId) {
+            // Update active state
+            document.querySelectorAll('.demo-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            document.getElementById(demoId).classList.add('active')
+
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.remove('open');
+
+            // Get demo content
+            const demo = getDemoContent(demoId);
+
+            if (!demo) return;
+
+            // Destroy existing editor
+            if (currentEditor) {
+                document.getElementById('demo-editor').innerHTML = '';
+            }
+
+            // Create new editor
+            currentEditor = Eddytor.init('#demo-editor', {
+                title: {
+                    enabled: true,
+                    initialValue: demo.demoTitle,
+                    placeholder: 'Enter document title...'
+                },
+                initialContent: demo.demoContent,
+                themeConfig: {
+                    observeElement: 'html',
+                    attribute: 'class',
+                    darkValue: 'dark',
+                    lightValue: '',
+                    default: 'light'
+                },
+                textarea: {
+                    generate: true,
+                    name: 'content'
+                },
+                azureDevOps: {
+                    enabled: true,
+                    dummyMode: false,
+                    statusEndpoint: '/api/integrations/azuredevops/status',
+                    importEndpoint: '/api/azuredevops/import',
+                    buildQueryImportRequest: (queryUrl) => ({
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ queryUrl })
+                    }),
+                    queryImportResponseTransform: (data) => ({
+                        html: data?.html ?? ''
+                    })
+                },
+                confluence: {
+                    enabled: true,
+                    dummyMode: false,
+                    statusEndpoint: '/api/integrations/confluence/status',
+                    importEndpoint: '/api/confluence/import',
+                    buildImportRequest: (pageUrl) => ({
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ pageUrl })
+                    }),
+                    importResponseTransform: (data) => ({
+                        html: data?.html ?? '',
+                        fileName: data?.title
+                    })
+                }
+            });
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('settingsModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSettingsModal();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatusIndicators();
+            loadDemo('empty-editor');
+        });
+    </script>
+</body>
+</html>

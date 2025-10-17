@@ -1,0 +1,38 @@
+   
+   
+
+        :root {
+            /* Eddytor Theme Variables */
+            --eddytor-bg-primary: #ffffff;
+            --eddytor-bg-secondary: #f7f7f7;
+            --eddytor-bg-tertiary: #f1f5f9;
+            --eddytor-bg-hover: rgba(122, 93, 237, 0.08);
+            
+            --eddytor-text-primary: #04041d;
+            --eddytor-text-secondary: #475569;
+            --eddytor-text-tertiary: #64748b;
+            --eddytor-text-muted: #94a3b8;
+            
+            --eddytor-border-light: #f1f5f9;
+            --eddytor-border-medium: #e2e8f0;
+            --eddytor-border-strong: #cbd5e1;
+            
+            --eddytor-accent-primary: #795DED;
+            --eddytor-accent-hover: #6b4fd6;
+        }
+
+        .dark {
+            --eddytor-bg-primary: #04041D;
+            --eddytor-bg-secondary: #090927;
+            --eddytor-bg-tertiary: #111133;
+            --eddytor-bg-hover: rgba(122, 93, 237, 0.15);
+            
+            --eddytor-text-primary: #f8fafc;
+            --eddytor-text-secondary: #cbd5e1;
+            --eddytor-text-tertiary: #94a3b8;
+            --eddytor-text-muted: #64748b;
+            
+            --eddytor-border-light: #1e293b;
+            --eddytor-border-medium: #334155;
+            --eddytor-border-strong: #475569;
+        }

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eddytor - Modern Headless Rich Text Editor</title>
+     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="glass-card sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-lg icon-wrapper flex items-center justify-center">
+                        <i class="fas fa-pen-nib text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold" style="color: var(--eddytor-text-primary)">Eddytor<span class="accent-text">Docs</span></h1>
+                        <p class="text-xs" style="color: var(--eddytor-text-tertiary)">Headless Rich Text Editor</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button onclick="toggleTheme()" class="theme-toggle w-10 h-10 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-moon accent-text"></i>
+                    </button>
+                    <a href="docs/index.html" class="btn-primary px-6 py-2.5 rounded-lg font-semibold">
+                        Docs
+                    </a>
+                    <a href="./demo.html" class="btn-secondary px-6 py-2.5 rounded-lg font-semibold">
+                    Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section py-20">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-6xl font-bold mb-6" style="color: var(--eddytor-text-primary)">Everything You Need<br/>To Get Your Docs Online</h1>
+            <p class="text-xl mb-12 max-w-3xl mx-auto" style="color: var(--eddytor-text-secondary)">A modern headless rich text editor with powerful features, seamless integrations, and complete customization</p>
+            
+            <!-- Search Bar -->
+            <div class="search-wrapper max-w-2xl mx-auto mb-12">
+                <div class="glass-card rounded-xl overflow-hidden">
+                    <div class="flex items-center gap-4 p-4">
+                        <i class="fas fa-search accent-text text-xl"></i>
+                        <input 
+                            type="text" 
+                            placeholder="Search the docs..." 
+                            class="flex-1 bg-transparent border-none outline-none text-lg"
+                            style="color: var(--eddytor-text-primary)"
+                            onkeyup="searchDocs(event)"
+                        >
+                        <kbd class="px-3 py-1 badge rounded text-sm">⌘K</kbd>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="py-20" id="docs">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-bold text-center mb-4" style="color: var(--eddytor-text-primary)">Core Features</h2>
+            <p class="text-center mb-12 max-w-2xl mx-auto" style="color: var(--eddytor-text-secondary)">Everything you need to build a world-class editing experience</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Text & Layout -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-heading text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Text & Layout</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Rich text formatting with headings, lists, quotes, and code blocks</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">H1-H3</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Lists</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Quotes</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Code</span>
+                    </div>
+                </div>
+
+                <!-- Display -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-table text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Data Display</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Dynamic tables, charts, and table of contents generation</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">Tables 2x2-10x10</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Charts</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">TOC</span>
+                    </div>
+                </div>
+
+                <!-- Callouts -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-info-circle text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Smart Callouts</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Beautiful callout boxes for info, tips, warnings, and critical messages</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">Info</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Tip</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Warning</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Critical</span>
+                    </div>
+                </div>
+
+                <!-- Media -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-image text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Rich Media</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Upload images, videos, and embed external pages seamlessly</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">Images</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Videos</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Embeds</span>
+                    </div>
+                </div>
+
+                <!-- Import -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-download text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Import Anywhere</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Import from Confluence, Azure DevOps, Google Docs, and MS Word</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">Confluence</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Azure</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Google</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Word</span>
+                    </div>
+                </div>
+
+                <!-- AI Tools -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fa-solid fa-wand-magic-sparkles text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">AI Powered</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Rewrite and enhance content with AI assistance</p>
+                    <div class="flex items-center gap-2">
+                        <span class="badge-accent px-3 py-1 rounded-full text-sm font-semibold">✨ AI Rewrite</span>
+                    </div>
+                </div>
+
+                <!-- Export -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-file-export text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Export Options</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Export your content to PDF format with one click</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">PDF Export</span>
+                    </div>
+                </div>
+
+                <!-- Utilities -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-tools text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Utilities</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Hyperlinks, line separators, and clear formatting tools</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">Links</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Dividers</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">Clear Format</span>
+                    </div>
+                </div>
+
+                <!-- Checklist -->
+                <div class="glass-card feature-card rounded-xl p-6">
+                    <div class="icon-wrapper w-14 h-14 rounded-xl flex items-center justify-center mb-4">
+                        <i class="fas fa-check-square text-white text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3" style="color: var(--eddytor-text-primary)">Task Management</h3>
+                    <p class="mb-4" style="color: var(--eddytor-text-secondary)">Create interactive checklists and to-do lists</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="badge px-3 py-1 rounded-full text-sm">Checklists</span>
+                        <span class="badge px-3 py-1 rounded-full text-sm">To-Do</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+  
+
+    <!-- CTA Section -->
+    <section class="py-20" style="background: var(--eddytor-bg-tertiary)">
+        <div class="container mx-auto px-6 text-center">
+            <h2 class="text-4xl font-bold mb-4" style="color: var(--eddytor-text-primary)">Ready to get started?</h2>
+            <p class="text-lg mb-8 max-w-2xl mx-auto" style="color: var(--eddytor-text-secondary)">Eddytor is a modern headless rich text editor with powerful features, seamless integrations, and complete customization</p>
+            <div class="flex gap-4 justify-center flex-wrap">
+                <a href="./demo.html" class="btn-primary px-8 py-3 rounded-lg font-semibold">
+                    Demo
+                </a>
+                <a href="./docs/index.html" class="btn-secondary px-8 py-3 rounded-lg font-semibold">
+                    Documentation
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer
+    <footer class="glass-card border-t py-12" style="border-color: var(--eddytor-border-medium)">
+        <div class="container mx-auto px-6">
+            <div class="text-center">
+                <div class="flex items-center justify-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-lg icon-wrapper flex items-center justify-center">
+                        <i class="fas fa-pen-nib text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold" style="color: var(--eddytor-text-primary)">Eddytor<span class="accent-text">Docs</span></h3>
+                </div>
+                <p class="mb-6" style="color: var(--eddytor-text-tertiary)">Modern Headless Rich Text Editor</p>
+                <div class="flex justify-center gap-4">
+                    <a href="#" class="theme-toggle w-10 h-10 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-github"></i>
+                    </a>
+                    <a href="#" class="theme-toggle w-10 h-10 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="theme-toggle w-10 h-10 rounded-lg flex items-center justify-center">
+                        <i class="fab fa-discord"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer> -->
+
+
+    <script src="./assets/js/main.js"></script>
+    <script>
+      
+
+        function searchDocs(event) {
+            const query = event.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.feature-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = query ? 'none' : 'block';
+                }
+            });
+        }
+
+        // Keyboard shortcut for search
+        document.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                document.querySelector('input[type="text"]')?.focus();
+            }
+        });
+    </script>
+</body>
+</html>

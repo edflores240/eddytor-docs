@@ -1,0 +1,135 @@
+@import "variables.css";
+
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--eddytor-bg-secondary);
+            color: var(--eddytor-text-primary);
+        }
+
+        .glass-card {
+            background: var(--eddytor-bg-primary);
+            border: 1px solid var(--eddytor-border-medium);
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        .feature-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(121, 93, 237, 0.1), 0 4px 6px -2px rgba(121, 93, 237, 0.05);
+            background: var(--eddytor-bg-hover);
+        }
+
+        .icon-wrapper {
+            background: var(--eddytor-accent-primary);
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .icon-wrapper {
+            transform: scale(1.05);
+        }
+
+        .hero-section {
+            background: var(--eddytor-bg-primary);
+            border-bottom: 1px solid var(--eddytor-border-medium);
+        }
+
+        .search-wrapper {
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .search-wrapper:focus-within {
+            box-shadow: 0 0 0 3px rgba(121, 93, 237, 0.1);
+        }
+
+        .theme-toggle {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--eddytor-bg-tertiary);
+            border: 1px solid var(--eddytor-border-medium);
+        }
+
+        .theme-toggle:hover {
+            background: var(--eddytor-bg-hover);
+            border-color: var(--eddytor-accent-primary);
+        }
+
+        .dark {
+            --eddytor-bg-primary: #04041D;
+            --eddytor-bg-secondary: #090927;
+            --eddytor-bg-tertiary: #111133;
+            --eddytor-bg-hover: rgba(122, 93, 237, 0.15);
+            
+            --eddytor-text-primary: #f8fafc;
+            --eddytor-text-secondary: #cbd5e1;
+            --eddytor-text-tertiary: #94a3b8;
+            --eddytor-text-muted: #64748b;
+            
+            --eddytor-border-light: #1e293b;
+            --eddytor-border-medium: #334155;
+            --eddytor-border-strong: #475569;
+        }
+
+        .dark body {
+            background: var(--eddytor-bg-secondary);
+        }
+
+        .callout-card {
+            border-left: 3px solid;
+            padding: 1rem 1.5rem;
+            margin: 1rem 0;
+            border-radius: 0.5rem;
+            background: var(--eddytor-bg-primary);
+            border-right: 1px solid var(--eddytor-border-medium);
+            border-top: 1px solid var(--eddytor-border-medium);
+            border-bottom: 1px solid var(--eddytor-border-medium);
+        }
+
+        .callout-info { border-left-color: #3b82f6; }
+        .callout-tip { border-left-color: #10b981; }
+        .callout-warning { border-left-color: #f59e0b; }
+        .callout-critical { border-left-color: #ef4444; }
+
+        .badge {
+            background: var(--eddytor-bg-tertiary);
+            color: var(--eddytor-text-secondary);
+            border: 1px solid var(--eddytor-border-medium);
+        }
+
+        .badge-accent {
+            background: rgba(121, 93, 237, 0.1);
+            color: var(--eddytor-accent-primary);
+            border: 1px solid rgba(121, 93, 237, 0.2);
+        }
+
+        .btn-primary {
+            background: var(--eddytor-accent-primary);
+            color: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background: var(--eddytor-accent-hover);
+            box-shadow: 0 4px 6px -1px rgba(121, 93, 237, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--eddytor-bg-tertiary);
+            color: var(--eddytor-text-primary);
+            border: 1px solid var(--eddytor-border-medium);
+        }
+
+        .btn-secondary:hover {
+            background: var(--eddytor-bg-hover);
+            border-color: var(--eddytor-accent-primary);
+        }
+
+        .accent-text {
+            color: var(--eddytor-accent-primary);
+        }
